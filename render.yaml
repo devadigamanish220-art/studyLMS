@@ -2,6 +2,7 @@ services:
   - type: web
     name: studyflow
     env: python
+    plan: free
     buildCommand: pip install -r requirements.txt && bash build.sh
     startCommand: gunicorn config.wsgi:application
     envVars:
