@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.decorators import login_required
+from django.conf import settings
 from django import forms
 from django.db.models import Sum
 from django.utils import timezone
@@ -23,7 +24,7 @@ from students.models import Subject
 
 class SignupForm(forms.Form):
     username = forms.CharField(max_length=150)
-    email = forms.EmailField()
+    email = forms.EmailField(required=False, help_text='Optional: used only for verification and password reset.')
     password1 = forms.CharField(widget=forms.PasswordInput, label='Password')
     password2 = forms.CharField(widget=forms.PasswordInput, label='Password confirmation')
 
@@ -157,9 +158,17 @@ def login_view(request):
 def signup_view(request):
     form = SignupForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
-        user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=form.cleaned_data['email'], password=form.cleaned_data['password1'], is_active=False)
+        email = form.cleaned_data.get('email', '')
+        if settings.REQUIRE_EMAIL_VERIFICATION and not email:
+            form.add_error('email', 'Email is required when email verification is enabled.')
+            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
+        user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=email, password=form.cleaned_data['password1'], is_active=not settings.REQUIRE_EMAIL_VERIFICATION)
         user.role = 'student'
         user.save(update_fields=['role'])
+        if not settings.REQUIRE_EMAIL_VERIFICATION:
+            login(request, user)
+            _seed_user(user)
+            return redirect('dashboard')
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
         verify_url = request.build_absolute_uri(reverse('verify_email', kwargs={'uidb64': uid, 'token': token}))

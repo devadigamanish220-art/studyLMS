@@ -28,14 +28,17 @@ Production environment variables:
 - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`
 
-For Gmail, use `smtp.gmail.com`, port `587`, TLS enabled, your Gmail address as
+For optional Gmail delivery, use `smtp.gmail.com`, port `587`, TLS enabled, your Gmail address as
 `EMAIL_HOST_USER`, and a Google App Password as `EMAIL_HOST_PASSWORD`. Do not
 use your normal Gmail password. For other providers, use their SMTP hostname,
 port, TLS setting, and an approved sender address.
 
 The local default remains Django's console email backend, so local verification
 links are printed in the development server terminal. Render uses SMTP after
-the blueprint environment variables are filled in.
+the blueprint environment variables are filled in. Email is not required for
+the core product: `REQUIRE_EMAIL_VERIFICATION=0` lets users create an account,
+log in, and use the workspace without email. Set it to `1` only after SMTP is
+configured if mandatory verification is desired.
 
 ## Product scope
 
