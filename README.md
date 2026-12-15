@@ -28,6 +28,15 @@ Production environment variables:
 - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`
 
+For Gmail, use `smtp.gmail.com`, port `587`, TLS enabled, your Gmail address as
+`EMAIL_HOST_USER`, and a Google App Password as `EMAIL_HOST_PASSWORD`. Do not
+use your normal Gmail password. For other providers, use their SMTP hostname,
+port, TLS setting, and an approved sender address.
+
+The local default remains Django's console email backend, so local verification
+links are printed in the development server terminal. Render uses SMTP after
+the blueprint environment variables are filled in.
+
 ## Product scope
 
 - Authenticated student workspace
@@ -39,6 +48,24 @@ Production environment variables:
 - Responsive desktop/mobile theme
 - API endpoints for task toggle, task creation, and study sessions
 - Django admin-ready data models for faculty/admin expansion
+
+## Available modules
+
+- **Accounts & security:** signup, login/logout, email verification, password reset,
+  rate-limited auth endpoints, role-aware users, secure production cookies, and
+  health monitoring.
+- **Student workspace:** dashboard, subjects, tasks, priorities, due dates,
+  completion state, per-user data isolation, and responsive navigation.
+- **Study activity:** focus sessions, session notes, study-time tracking,
+  recurring weekly study plans, and reminders/notifications.
+- **Progress analytics:** weekly goals, completion metrics, study rhythm data,
+  progress summaries, and a dynamic seven-day chart.
+- **Faculty/admin portal:** student roster, task assignment, guidance notes,
+  management dashboard, and role protection.
+- **API:** task toggle, task creation, and study-session creation endpoints under
+  `/api/`.
+- **Operations:** Django admin, migrations, WhiteNoise static files, Render
+  Blueprint deployment, CI checks, production logging, and `/health/`.
 
 ## Build roadmap
 

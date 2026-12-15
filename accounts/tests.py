@@ -8,6 +8,12 @@ from students.models import Subject
 from activities.models import Task
 
 class WorkspaceFlowTests(TestCase):
+    def test_homepage_is_public_and_links_to_auth(self):
+        response = self.client.get(reverse('landing'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Start learning for free')
+        self.assertContains(response, reverse('login'))
+
     def test_signup_creates_workspace_and_seeds_data(self):
         response = self.client.post(reverse('signup'), {'username': 'learner', 'email': 'learner@example.com', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
         self.assertEqual(response.status_code, 200)

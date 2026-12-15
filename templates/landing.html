@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}StudyFlow · Learn in flow{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}">{% endblock %}
+{% block content %}
+<main class="landing-page">
+  <nav class="landing-nav">
+    <a class="brand" href="{% url 'landing' %}"><span class="brand-mark">✦</span> Study<span>Flow</span></a>
+    <div class="landing-nav-actions"><a href="{% url 'login' %}">Log in</a><a class="primary-btn" href="{% url 'signup' %}">Get started <span>→</span></a></div>
+  </nav>
+  <section class="landing-hero">
+    <div class="landing-copy"><p class="eyebrow">YOUR LEARNING, IN FLOW</p><h1>Build momentum.<br><em>Master your goals.</em></h1><p class="landing-lead">StudyFlow is a focused learning workspace for planning your week, completing meaningful tasks, and seeing your progress compound.</p><div class="landing-actions"><a class="primary-btn landing-cta" href="{% url 'signup' %}">Start learning for free <span>→</span></a><a class="text-btn landing-login" href="{% url 'login' %}">Already have an account? Log in</a></div><div class="landing-proof"><span>✓</span> Free workspace <span>✓</span> Progress analytics <span>✓</span> Built for consistency</div></div>
+    <div class="landing-visual"><div class="landing-orbit landing-orbit-one"></div><div class="landing-orbit landing-orbit-two"></div><div class="landing-card landing-card-main"><p class="eyebrow">THIS WEEK</p><strong>Make progress<br><em>feel inevitable.</em></strong><div class="landing-progress"><span style="width:72%"></span></div><small>72% weekly consistency</small></div><div class="landing-float landing-float-one">✓ Task completed</div><div class="landing-float landing-float-two">◷ 45 min focused</div></div>
+  </section>
+  <section class="landing-section"><p class="eyebrow">EVERYTHING IN ONE FLOW</p><h2>A calmer way to<br><em>learn consistently.</em></h2><div class="feature-grid"><article><span class="feature-icon orange">◫</span><h3>Plan your week</h3><p>Turn goals into subjects, tasks, and repeatable study blocks.</p></article><article><span class="feature-icon purple">✓</span><h3>Protect your focus</h3><p>Run focused sessions and capture the work that matters.</p></article><article><span class="feature-icon teal">↗</span><h3>See your progress</h3><p>Use clear analytics to understand your rhythm and improve it.</p></article></div></section>
+  <section class="landing-bottom"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2>Your next focused session starts here.</h2></div><a class="primary-btn" href="{% url 'signup' %}">Create your workspace <span>→</span></a></section>
+  <footer class="landing-footer"><span>✦ Study<span>Flow</span></span><span>Plan · Learn · Track</span></footer>
+</main>
+{% endblock %}

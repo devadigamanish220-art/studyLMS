@@ -55,6 +55,11 @@ def _seed_user(user):
     ])
     Goal.objects.create(owner=user, title='Complete interview preparation', progress=68, target=100, deadline=today + timedelta(days=21))
 
+def landing(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'landing.html')
+
 @login_required
 def dashboard(request):
     _seed_user(request.user)
@@ -209,4 +214,4 @@ def password_reset_complete(request):
 
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('landing')
