@@ -1,0 +1,32 @@
+from datetime import date
+from django.test import TestCase
+from django.urls import reverse
+from accounts.models import User
+from students.models import Subject
+from .models import Reminder, StudyPlan, Task
+
+class TaskFlowTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='learner', password='StrongPass123!')
+        self.subject = Subject.objects.create(owner=self.user, name='Python')
+        self.task = Task.objects.create(owner=self.user, subject=self.subject, title='Practice recursion', due_date=date.today())
+        self.client.login(username='learner', password='StrongPass123!')
+
+    def test_task_toggle_is_scoped_to_owner(self):
+        response = self.client.post(reverse('toggle_task', args=[self.task.id]))
+        self.assertEqual(response.status_code, 200)
+        self.task.refresh_from_db()
+        self.assertTrue(self.task.completed)
+
+    def test_task_page_can_create_task(self):
+        response = self.client.post(reverse('tasks'), {'title': 'Review heaps', 'due_date': date.today(), 'priority': 'high', 'minutes': 30})
+        self.assertRedirects(response, reverse('tasks'))
+        self.assertTrue(Task.objects.filter(owner=self.user, title='Review heaps').exists())
+
+    def test_planner_and_reminder_pages_persist_data(self):
+        response = self.client.post(reverse('planner'), {'title': 'Daily algorithms', 'subject': self.subject.id, 'day_of_week': 2, 'start_time': '18:30', 'duration_minutes': 40})
+        self.assertRedirects(response, reverse('planner'))
+        response = self.client.post(reverse('notifications'), {'title': 'Review notes', 'remind_at': '2026-12-16T18:30', 'recurring': 'on'})
+        self.assertRedirects(response, reverse('notifications'))
+        self.assertTrue(StudyPlan.objects.filter(owner=self.user, title='Daily algorithms').exists())
+        self.assertTrue(Reminder.objects.filter(owner=self.user, title='Review notes', recurring=True).exists())

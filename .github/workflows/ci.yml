@@ -1,0 +1,26 @@
+name: StudyFlow CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: ci-only-secret-with-more-than-fifty-characters-for-django-checks
+      DEBUG: "0"
+      ALLOWED_HOSTS: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Django checks
+        run: python manage.py check --deploy
+      - name: Migrate
+        run: python manage.py migrate --noinput
+      - name: Test suite
+        run: python manage.py test
