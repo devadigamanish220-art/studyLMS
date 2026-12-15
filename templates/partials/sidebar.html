@@ -1,1 +1,18 @@
-<aside class="sidebar"><a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">✦</span> Study<span>Flow</span></a><p class="side-label">WORKSPACE</p><nav><a href="{% url 'dashboard' %}"><span>◈</span> Overview</a><a class="{% if request.resolver_match.url_name == 'tasks' %}active{% endif %}" href="{% url 'tasks' %}"><span>✓</span> My tasks</a><a class="{% if request.resolver_match.url_name == 'sessions' %}active{% endif %}" href="{% url 'sessions' %}"><span>◷</span> Study sessions</a><a class="{% if request.resolver_match.url_name == 'planner' %}active{% endif %}" href="{% url 'planner' %}"><span>▣</span> Study planner</a><a class="{% if request.resolver_match.url_name == 'progress' %}active{% endif %}" href="{% url 'progress' %}"><span>↗</span> Progress</a><a class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}"><span>♧</span> Notifications</a></nav><p class="side-label">YOUR SPACE</p><nav><a class="{% if request.resolver_match.url_name == 'subjects' %}active{% endif %}" href="{% url 'subjects' %}"><span>▦</span> Subjects</a>{% if request.user.role == 'faculty' or request.user.role == 'admin' %}<a class="{% if request.resolver_match.url_name == 'management_dashboard' %}active{% endif %}" href="{% url 'management_dashboard' %}"><span>♙</span> Faculty portal</a>{% endif %}</nav><div class="sidebar-bottom"><div class="streak"><span>🔥</span><div><strong>7 day streak</strong><small>Keep the momentum going</small></div></div><a class="logout" href="{% url 'logout' %}">↪ Sign out</a></div></aside>
+<aside class="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">&#10022;</span> Study<span>Flow</span></a>
+  <p class="side-label">WORKSPACE</p>
+  <nav>
+    <a class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><span>&#9672;</span> Overview</a>
+    <a class="{% if request.resolver_match.url_name == 'tasks' %}active{% endif %}" href="{% url 'tasks' %}"><span>&#10003;</span> My tasks</a>
+    <a class="{% if request.resolver_match.url_name == 'sessions' %}active{% endif %}" href="{% url 'sessions' %}"><span>&#9687;</span> Study sessions</a>
+    <a class="{% if request.resolver_match.url_name == 'planner' %}active{% endif %}" href="{% url 'planner' %}"><span>&#9641;</span> Study planner</a>
+    <a class="{% if request.resolver_match.url_name == 'progress' %}active{% endif %}" href="{% url 'progress' %}"><span>&#8599;</span> Progress</a>
+    <a class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}"><span>&#9827;</span> Notifications</a>
+  </nav>
+  <p class="side-label">YOUR SPACE</p>
+  <nav>
+    <a class="{% if request.resolver_match.url_name == 'subjects' %}active{% endif %}" href="{% url 'subjects' %}"><span>&#9641;</span> Subjects</a>
+    {% if request.user.role == 'faculty' or request.user.role == 'admin' %}<a class="{% if request.resolver_match.url_name == 'management_dashboard' %}active{% endif %}" href="{% url 'management_dashboard' %}"><span>&#9819;</span> Faculty portal</a>{% endif %}
+  </nav>
+  <div class="sidebar-bottom"><div class="streak"><span>&#128293;</span><div><strong>7 day streak</strong><small>Keep the momentum going</small></div></div><a class="logout" href="{% url 'logout' %}">&#8617; Sign out</a></div>
+</aside>

@@ -11,6 +11,17 @@ class WorkspaceFlowTests(TestCase):
         self.assertContains(response, 'Start learning for free')
         self.assertContains(response, reverse('login'))
 
+    def test_dashboard_sidebar_uses_real_feature_routes(self):
+        user = User.objects.create_user(username='navuser', password='StrongPass123!')
+        self.client.force_login(user)
+        response = self.client.get(reverse('dashboard'))
+        self.assertContains(response, f'href="{reverse("tasks")}"')
+        self.assertContains(response, f'href="{reverse("sessions")}"')
+        self.assertContains(response, f'href="{reverse("planner")}"')
+        self.assertContains(response, f'href="{reverse("progress")}"')
+        self.assertContains(response, f'href="{reverse("notifications")}"')
+        self.assertContains(response, f'href="{reverse("subjects")}"')
+
     def test_signup_creates_workspace_and_seeds_data(self):
         response = self.client.post(reverse('signup'), {'username': 'learner', 'email': '', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
         self.assertRedirects(response, reverse('dashboard'))

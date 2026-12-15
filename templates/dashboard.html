@@ -3,11 +3,11 @@
 {% block content %}
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brand"><span class="brand-mark">&#10022;</span> Study<span>Flow</span></div>
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">&#10022;</span> Study<span>Flow</span></a>
     <p class="side-label">WORKSPACE</p>
-    <nav><a class="active" href="#overview"><span>&#9672;</span> Overview</a><a href="#tasks"><span>&#10003;</span> My tasks <b>{{ task_count }}</b></a><a href="#focus"><span>&#9687;</span> Focus timer</a><a href="#progress"><span>&#8599;</span> Progress</a></nav>
+    <nav><a class="active" href="{% url 'dashboard' %}"><span>&#9672;</span> Overview</a><a href="{% url 'tasks' %}"><span>&#10003;</span> My tasks <b>{{ task_count }}</b></a><a href="{% url 'sessions' %}"><span>&#9687;</span> Study sessions</a><a href="{% url 'planner' %}"><span>&#9641;</span> Study planner</a><a href="{% url 'progress' %}"><span>&#8599;</span> Progress</a><a href="{% url 'notifications' %}"><span>&#9827;</span> Notifications</a></nav>
     <p class="side-label">YOUR SPACE</p>
-    <nav><a href="#subjects"><span>&#9641;</span> Subjects</a><a href="#settings"><span>&#9881;</span> Settings</a></nav>
+    <nav><a href="{% url 'subjects' %}"><span>&#9641;</span> Subjects</a></nav>
     <div class="sidebar-bottom"><div class="streak"><span>&#128293;</span><div><strong>7 day streak</strong><small>Keep the momentum going</small></div></div><a class="logout" href="{% url 'logout' %}">&#8617; Sign out</a></div>
   </aside>
   <main class="main">
