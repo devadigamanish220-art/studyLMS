@@ -7,6 +7,7 @@
     <a class="{% if request.resolver_match.url_name == 'sessions' %}active{% endif %}" href="{% url 'sessions' %}"><span>&#9687;</span> Study sessions</a>
     <a class="{% if request.resolver_match.url_name == 'planner' %}active{% endif %}" href="{% url 'planner' %}"><span>&#9641;</span> Study planner</a>
     <a class="{% if request.resolver_match.url_name == 'progress' %}active{% endif %}" href="{% url 'progress' %}"><span>&#8599;</span> Progress</a>
+    <a class="{% if request.resolver_match.url_name == 'analytics' %}active{% endif %}" href="{% url 'analytics' %}"><span>&#128202;</span> Analytics</a>
     <a class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}"><span>&#9827;</span> Notifications</a>
   </nav>
   <p class="side-label">YOUR SPACE</p>

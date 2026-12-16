@@ -23,6 +23,16 @@ class TaskFlowTests(TestCase):
         self.assertRedirects(response, reverse('tasks'))
         self.assertTrue(Task.objects.filter(owner=self.user, title='Review heaps').exists())
 
+    def test_dashboard_task_form_creates_task(self):
+        response = self.client.post(reverse('create_task'), {'title': 'Ship portfolio', 'priority': 'high', 'minutes': 35})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertTrue(Task.objects.filter(owner=self.user, title='Ship portfolio', estimated_minutes=35).exists())
+
+    def test_analytics_route_uses_shared_progress_data(self):
+        response = self.client.get(reverse('analytics'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Analytics')
+
     def test_planner_and_reminder_pages_persist_data(self):
         response = self.client.post(reverse('planner'), {'title': 'Daily algorithms', 'subject': self.subject.id, 'day_of_week': 2, 'start_time': '18:30', 'duration_minutes': 40})
         self.assertRedirects(response, reverse('planner'))

@@ -1,4 +1,5 @@
-from django.utils.timezone import localdate
+from datetime import date
+from django.utils.timezone import localdate, now
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -20,5 +21,5 @@ def create_task(request):
 @login_required
 def create_session(request):
     if request.method == 'POST':
-        StudySession.objects.create(owner=request.user, started_at=localdate(), subject_id=request.POST.get('subject') or None, minutes=request.POST.get('minutes') or 25, note=request.POST.get('note', ''))
+        StudySession.objects.create(owner=request.user, started_at=now(), subject_id=request.POST.get('subject') or None, minutes=request.POST.get('minutes') or 25, note=request.POST.get('note', ''))
     return redirect('dashboard')
