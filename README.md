@@ -2,6 +2,8 @@
 
 StudyFlow is a focused learning workspace inspired by the supplied project flowcharts: plan subjects, manage tasks, run focus sessions, and track progress in one calm dashboard.
 
+The `/health/` endpoint reports the active database engine, migration state, and whether storage is persistent. Production is fully durable only when it reports `database_engine: postgresql` and `persistent_storage: true`.
+
 ## Run locally
 
 ```powershell

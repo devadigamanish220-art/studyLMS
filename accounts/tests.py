@@ -13,6 +13,14 @@ class WorkspaceFlowTests(TestCase):
         self.assertContains(response, 'Start learning for free')
         self.assertContains(response, reverse('login'))
 
+    def test_health_reports_database_engine_and_migration_state(self):
+        response = self.client.get(reverse('health'))
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload['database'], 'ok')
+        self.assertIn(payload['database_engine'], {'sqlite', 'postgresql'})
+        self.assertEqual(payload['migrations'], 'ok')
+
     def test_dashboard_sidebar_uses_real_feature_routes(self):
         user = User.objects.create_user(username='navuser', password='StrongPass123!')
         self.client.force_login(user)
