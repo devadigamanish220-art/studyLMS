@@ -1,4 +1,6 @@
-from django.test import TestCase
+import re
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from .models import User
 from students.models import Subject
@@ -38,3 +40,15 @@ class WorkspaceFlowTests(TestCase):
     def test_password_reset_page_is_available(self):
         response = self.client.get(reverse('password_reset'))
         self.assertEqual(response.status_code, 200)
+
+    @override_settings(REQUIRE_EMAIL_VERIFICATION=True, EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', EMAIL_DELIVERY_CONFIGURED=True)
+    def test_email_verification_sends_link_and_activates_account(self):
+        response = self.client.post(reverse('signup'), {'username': 'verified', 'email': 'verified@example.com', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Verify your email')
+        self.assertFalse(User.objects.get(username='verified').is_active)
+        self.assertEqual(len(mail.outbox), 1)
+        verify_url = re.search(r'http://testserver/verify/[^\s]+', mail.outbox[0].body).group(0)
+        response = self.client.get(verify_url)
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertTrue(User.objects.get(username='verified').is_active)

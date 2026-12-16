@@ -163,6 +163,9 @@ def signup_view(request):
         if settings.REQUIRE_EMAIL_VERIFICATION and not email:
             form.add_error('email', 'Email is required when email verification is enabled.')
             return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
+        if settings.REQUIRE_EMAIL_VERIFICATION and not settings.EMAIL_DELIVERY_CONFIGURED:
+            form.add_error(None, 'Email verification is not configured yet. Please contact the administrator.')
+            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
         user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=email, password=form.cleaned_data['password1'], is_active=not settings.REQUIRE_EMAIL_VERIFICATION)
         user.role = 'student'
         user.save(update_fields=['role'])
@@ -173,7 +176,12 @@ def signup_view(request):
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
         verify_url = request.build_absolute_uri(reverse('verify_email', kwargs={'uidb64': uid, 'token': token}))
-        send_mail('Verify your StudyFlow account', f'Welcome to StudyFlow. Verify your account here: {verify_url}', None, [user.email])
+        try:
+            send_mail('Verify your StudyFlow account', f'Welcome to StudyFlow. Verify your account here: {verify_url}', settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+        except Exception:
+            user.delete()
+            form.add_error(None, 'We could not send the verification email. Please try again later.')
+            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
         return render(request, 'auth.html', {'form': form, 'mode': 'verify_sent', 'email': user.email})
     return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
 

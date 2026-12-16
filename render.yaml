@@ -31,4 +31,4 @@ services:
       - key: DEFAULT_FROM_EMAIL
         sync: false
       - key: REQUIRE_EMAIL_VERIFICATION
-        value: "0"
+        value: "1"

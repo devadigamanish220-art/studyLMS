@@ -28,10 +28,25 @@ Production environment variables:
 - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`
 
-For optional Gmail delivery, use `smtp.gmail.com`, port `587`, TLS enabled, your Gmail address as
-`EMAIL_HOST_USER`, and a Google App Password as `EMAIL_HOST_PASSWORD`. Do not
-use your normal Gmail password. For other providers, use their SMTP hostname,
-port, TLS setting, and an approved sender address.
+### Configure real email verification on Render
+
+1. Enable 2-Step Verification on the Gmail account that will send StudyFlow mail.
+2. Open Google Account **Security → 2-Step Verification → App passwords**.
+3. Create an app password named `StudyFlow Render` and copy the generated 16-character value. This is not your normal Gmail password.
+4. In Render, open the StudyFlow service → **Environment** and set:
+
+   - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
+   - `EMAIL_HOST=smtp.gmail.com`
+   - `EMAIL_PORT=587`
+   - `EMAIL_USE_TLS=1`
+   - `EMAIL_HOST_USER=your-sending-account@gmail.com`
+   - `EMAIL_HOST_PASSWORD=the-generated-app-password`
+   - `DEFAULT_FROM_EMAIL=StudyFlow <your-sending-account@gmail.com>`
+   - `REQUIRE_EMAIL_VERIFICATION=1`
+
+5. Save the environment variables and redeploy. New accounts remain inactive until the link in the email is opened.
+
+The application will show a clear configuration error instead of creating an unusable account if SMTP is enabled without all required credentials. Local development keeps verification disabled by default and uses Django's console email backend.
 
 The local default remains Django's console email backend, so local verification
 links are printed in the development server terminal. Render uses SMTP after
