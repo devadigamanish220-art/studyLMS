@@ -125,6 +125,11 @@ if EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend' and not EMAIL_
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
 REQUIRE_EMAIL_VERIFICATION = os.getenv('REQUIRE_EMAIL_VERIFICATION', '1' if not DEBUG else '0') == '1'
 
+# Optional AI Study Assistant. The local fallback remains available without a key.
+AI_API_KEY = os.getenv('AI_API_KEY', '')
+AI_MODEL = os.getenv('AI_MODEL', 'gpt-4o-mini')
+AI_BASE_URL = os.getenv('AI_BASE_URL', 'https://api.openai.com/v1')
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_SSL_REDIRECT = True

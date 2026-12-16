@@ -21,4 +21,5 @@ urlpatterns = [
     path('notifications/', views.notifications_page, name='notifications'),
     path('planner/', views.planner_page, name='planner'),
     path('profile/', views.profile_page, name='profile'),
+    path('assistant/', views.assistant_page, name='assistant'),
 ]

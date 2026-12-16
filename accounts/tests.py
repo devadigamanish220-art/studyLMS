@@ -74,3 +74,10 @@ class WorkspaceFlowTests(TestCase):
         response = self.client.post(reverse('resend_verification'), {'email': 'inactive@example.com'})
         self.assertContains(response, 'Request received')
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_ai_assistant_uses_local_fallback_without_api_key(self):
+        user = User.objects.create_user(username='coachuser', password='StrongPass123!')
+        self.client.force_login(user)
+        response = self.client.post(reverse('assistant'), {'action': 'improve', 'question': 'How can I improve?'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Start with one focused 25-minute session')

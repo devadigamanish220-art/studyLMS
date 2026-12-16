@@ -21,6 +21,7 @@ from django.shortcuts import redirect, render
 from activities.models import Reminder, StudyPlan, StudySession, Task
 from analytics.models import Goal
 from students.models import Subject
+from .assistant import generate_answer
 
 class SignupForm(forms.Form):
     username = forms.CharField(max_length=150)
@@ -162,6 +163,24 @@ def profile_page(request):
         request.user.save(update_fields=['first_name', 'last_name', 'email'])
         return redirect('profile')
     return render(request, 'profile.html')
+
+@login_required
+@ratelimit(key='user', rate='20/m', method='POST', block=True)
+def assistant_page(request):
+    answer = ''
+    action = 'ask'
+    question = ''
+    if request.method == 'POST':
+        action = request.POST.get('action', 'ask')
+        question = request.POST.get('question', '').strip()
+        context = {
+            'subjects': ', '.join(Subject.objects.filter(owner=request.user).values_list('name', flat=True)),
+            'total_tasks': Task.objects.filter(owner=request.user).count(),
+            'completed_tasks': Task.objects.filter(owner=request.user, completed=True).count(),
+            'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0,
+        }
+        answer = generate_answer(action, question or 'Help me study more effectively.', context)
+    return render(request, 'assistant.html', {'answer': answer, 'action': action, 'question': question, 'ai_enabled': bool(settings.AI_API_KEY)})
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def login_view(request):
