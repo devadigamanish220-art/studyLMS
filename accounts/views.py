@@ -116,8 +116,9 @@ def progress_page(request):
         day = localdate() - timedelta(days=offset)
         minutes = StudySession.objects.filter(owner=request.user, started_at__date=day).aggregate(total=Sum('minutes'))['total'] or 0
         chart.append({'label': day.strftime('%a'), 'minutes': minutes, 'date': day})
-    chart_max = max([item['minutes'] for item in chart] + [1])
-    return render(request, 'progress.html', {'subject_stats': subject_stats, 'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'completed_count': Task.objects.filter(owner=request.user, completed=True).count(), 'task_count': Task.objects.filter(owner=request.user).count(), 'chart': chart, 'chart_max': chart_max, 'today': localdate()})
+    best_day = max([item['minutes'] for item in chart] + [0])
+    chart_max = max(best_day, 1)
+    return render(request, 'progress.html', {'subject_stats': subject_stats, 'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'completed_count': Task.objects.filter(owner=request.user, completed=True).count(), 'task_count': Task.objects.filter(owner=request.user).count(), 'chart': chart, 'chart_max': chart_max, 'best_day': best_day, 'today': localdate()})
 
 def _reminder_datetime(value):
     parsed = parse_datetime(value or '')
