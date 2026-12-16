@@ -3,7 +3,7 @@ from django.utils.timezone import localdate, now
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
-from .models import StudySession, Task
+from .models import Distraction, StudySession, Task
 
 @login_required
 def toggle_task(request, task_id):
@@ -21,5 +21,21 @@ def create_task(request):
 @login_required
 def create_session(request):
     if request.method == 'POST':
-        StudySession.objects.create(owner=request.user, started_at=now(), subject_id=request.POST.get('subject') or None, minutes=request.POST.get('minutes') or 25, note=request.POST.get('note', ''))
+        try:
+            minutes = max(1, int(request.POST.get('minutes') or 25))
+        except (TypeError, ValueError):
+            minutes = 25
+        session = StudySession.objects.create(owner=request.user, started_at=now(), subject_id=request.POST.get('subject') or None, minutes=minutes, note=request.POST.get('note', ''))
+        if request.headers.get('Accept') == 'application/json':
+            return JsonResponse({'id': session.id, 'minutes': session.minutes})
+    return redirect('dashboard')
+
+@login_required
+def create_distraction(request):
+    if request.method == 'POST':
+        try:
+            minutes = max(1, int(request.POST.get('minutes') or 5))
+        except (TypeError, ValueError):
+            minutes = 5
+        Distraction.objects.create(owner=request.user, reason=request.POST.get('reason', 'Unplanned interruption'), minutes=minutes)
     return redirect('dashboard')

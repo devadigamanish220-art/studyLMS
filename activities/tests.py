@@ -3,7 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 from accounts.models import User
 from students.models import Subject
-from .models import Reminder, StudyPlan, Task
+from .models import Distraction, Reminder, StudyPlan, StudySession, Task
 
 class TaskFlowTests(TestCase):
     def setUp(self):
@@ -40,3 +40,24 @@ class TaskFlowTests(TestCase):
         self.assertRedirects(response, reverse('notifications'))
         self.assertTrue(StudyPlan.objects.filter(owner=self.user, title='Daily algorithms').exists())
         self.assertTrue(Reminder.objects.filter(owner=self.user, title='Review notes', recurring=True).exists())
+
+    def test_notification_management_is_scoped_and_supports_bulk_actions(self):
+        Reminder.objects.create(owner=self.user, title='One', remind_at='2026-12-16T18:30Z')
+        Reminder.objects.create(owner=self.user, title='Two', remind_at='2026-12-17T18:30Z')
+        response = self.client.post(reverse('notifications'), {'action': 'read_all'})
+        self.assertRedirects(response, reverse('notifications'))
+        self.assertFalse(Reminder.objects.filter(owner=self.user, read=False).exists())
+        response = self.client.post(reverse('notifications'), {'action': 'clear_all'})
+        self.assertRedirects(response, reverse('notifications'))
+        self.assertFalse(Reminder.objects.filter(owner=self.user).exists())
+
+    def test_timer_session_endpoint_persists_json_session(self):
+        response = self.client.post(reverse('create_session'), {'minutes': 12}, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['minutes'], 12)
+        self.assertTrue(StudySession.objects.filter(owner=self.user, minutes=12).exists())
+
+    def test_distraction_logging_is_scoped_to_owner(self):
+        response = self.client.post(reverse('create_distraction'), {'reason': 'Phone', 'minutes': 7})
+        self.assertRedirects(response, reverse('dashboard'))
+        self.assertTrue(Distraction.objects.filter(owner=self.user, reason='Phone', minutes=7).exists())

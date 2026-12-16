@@ -23,6 +23,15 @@ class StudySession(models.Model):
     minutes = models.PositiveIntegerField(default=25)
     note = models.CharField(max_length=220, blank=True)
 
+class Distraction(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='distractions')
+    reason = models.CharField(max_length=160)
+    minutes = models.PositiveIntegerField(default=5)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
 class StudyPlan(models.Model):
     DAYS = [(0, 'Monday'), (1, 'Tuesday'), (2, 'Wednesday'), (3, 'Thursday'), (4, 'Friday'), (5, 'Saturday'), (6, 'Sunday')]
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='study_plans')

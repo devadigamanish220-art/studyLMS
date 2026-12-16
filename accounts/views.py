@@ -18,7 +18,7 @@ from django.utils.dateparse import parse_datetime
 from django.utils.timezone import localdate
 from django_ratelimit.decorators import ratelimit
 from django.shortcuts import redirect, render
-from activities.models import Reminder, StudyPlan, StudySession, Task
+from activities.models import Distraction, Reminder, StudyPlan, StudySession, Task
 from analytics.models import Goal
 from students.models import Subject
 from .assistant import generate_answer
@@ -67,6 +67,7 @@ def dashboard(request):
     _seed_user(request.user)
     tasks = Task.objects.filter(owner=request.user).select_related('subject')
     sessions = StudySession.objects.filter(owner=request.user).select_related('subject')
+    today_distractions = Distraction.objects.filter(owner=request.user, created_at__date=localdate())
     return render(request, 'dashboard.html', {
         'tasks': tasks[:6], 'subjects': Subject.objects.filter(owner=request.user),
         'goal': Goal.objects.filter(owner=request.user).first(),
@@ -75,6 +76,7 @@ def dashboard(request):
         'session_count': sessions.count(),
         'today': localdate(),
         'unread_count': Reminder.objects.filter(owner=request.user, read=False).count(),
+        'distraction_minutes': today_distractions.aggregate(total=Sum('minutes'))['total'] or 0,
     })
 
 @login_required
@@ -117,10 +119,11 @@ def progress_page(request):
     for offset in range(6, -1, -1):
         day = localdate() - timedelta(days=offset)
         minutes = StudySession.objects.filter(owner=request.user, started_at__date=day).aggregate(total=Sum('minutes'))['total'] or 0
-        chart.append({'label': day.strftime('%a'), 'minutes': minutes, 'date': day})
+        lost = Distraction.objects.filter(owner=request.user, created_at__date=day).aggregate(total=Sum('minutes'))['total'] or 0
+        chart.append({'label': day.strftime('%a'), 'minutes': minutes, 'distraction': lost, 'date': day})
     best_day = max([item['minutes'] for item in chart] + [0])
     chart_max = max(best_day, 1)
-    return render(request, 'progress.html', {'subject_stats': subject_stats, 'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'completed_count': Task.objects.filter(owner=request.user, completed=True).count(), 'task_count': Task.objects.filter(owner=request.user).count(), 'chart': chart, 'chart_max': chart_max, 'best_day': best_day, 'today': localdate()})
+    return render(request, 'progress.html', {'subject_stats': subject_stats, 'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'distraction_minutes': Distraction.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'completed_count': Task.objects.filter(owner=request.user, completed=True).count(), 'task_count': Task.objects.filter(owner=request.user).count(), 'chart': chart, 'chart_max': chart_max, 'best_day': best_day, 'today': localdate()})
 
 def _reminder_datetime(value):
     parsed = parse_datetime(value or '')
@@ -178,6 +181,7 @@ def assistant_page(request):
             'total_tasks': Task.objects.filter(owner=request.user).count(),
             'completed_tasks': Task.objects.filter(owner=request.user, completed=True).count(),
             'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0,
+            'distraction_minutes': Distraction.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0,
         }
         answer = generate_answer(action, question or 'Help me study more effectively.', context)
     return render(request, 'assistant.html', {'answer': answer, 'action': action, 'question': question, 'ai_enabled': bool(settings.AI_API_KEY)})
