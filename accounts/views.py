@@ -160,16 +160,14 @@ def signup_view(request):
     form = SignupForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         email = form.cleaned_data.get('email', '')
-        if settings.REQUIRE_EMAIL_VERIFICATION and not email:
+        verification_required = settings.REQUIRE_EMAIL_VERIFICATION and settings.EMAIL_DELIVERY_CONFIGURED
+        if verification_required and not email:
             form.add_error('email', 'Email is required when email verification is enabled.')
             return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
-        if settings.REQUIRE_EMAIL_VERIFICATION and not settings.EMAIL_DELIVERY_CONFIGURED:
-            form.add_error(None, 'Email verification is not configured yet. Please contact the administrator.')
-            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
-        user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=email, password=form.cleaned_data['password1'], is_active=not settings.REQUIRE_EMAIL_VERIFICATION)
+        user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=email, password=form.cleaned_data['password1'], is_active=not verification_required)
         user.role = 'student'
         user.save(update_fields=['role'])
-        if not settings.REQUIRE_EMAIL_VERIFICATION:
+        if not verification_required:
             login(request, user)
             _seed_user(user)
             return redirect('dashboard')
