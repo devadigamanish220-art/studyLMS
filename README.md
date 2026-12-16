@@ -46,6 +46,10 @@ Production environment variables:
 
 5. Save the environment variables and redeploy. New accounts remain inactive until the link in the email is opened.
 
+### Enable the AI Study Assistant
+
+The assistant works with a local fallback without an API key. To enable AI-generated answers on Render, add `AI_API_KEY` in the service environment. The blueprint also provides `AI_MODEL` (default `gpt-4o-mini`) and `AI_BASE_URL` (default `https://api.openai.com/v1`). Keep the API key server-side; never place it in templates or browser JavaScript.
+
 The application will show a clear configuration error instead of creating an unusable account if SMTP is enabled without all required credentials. Local development keeps verification disabled by default and uses Django's console email backend.
 
 The local default remains Django's console email backend, so local verification

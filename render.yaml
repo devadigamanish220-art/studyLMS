@@ -32,3 +32,9 @@ services:
         sync: false
       - key: REQUIRE_EMAIL_VERIFICATION
         value: "1"
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: gpt-4o-mini
+      - key: AI_BASE_URL
+        value: https://api.openai.com/v1
