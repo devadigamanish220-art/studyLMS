@@ -58,3 +58,19 @@ class WorkspaceFlowTests(TestCase):
         response = self.client.post(reverse('signup'), {'username': 'fallback', 'email': '', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
         self.assertRedirects(response, reverse('dashboard'))
         self.assertTrue(User.objects.get(username='fallback').is_active)
+
+    def test_profile_can_be_updated(self):
+        user = User.objects.create_user(username='profileuser', password='StrongPass123!')
+        self.client.force_login(user)
+        response = self.client.post(reverse('profile'), {'first_name': 'Study', 'last_name': 'Flow', 'email': 'profile@example.com'})
+        self.assertRedirects(response, reverse('profile'))
+        user.refresh_from_db()
+        self.assertEqual(user.get_full_name(), 'Study Flow')
+        self.assertEqual(user.email, 'profile@example.com')
+
+    @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', EMAIL_DELIVERY_CONFIGURED=True)
+    def test_resend_verification_sends_for_inactive_account(self):
+        User.objects.create_user(username='inactive', email='inactive@example.com', password='StrongPass123!', is_active=False)
+        response = self.client.post(reverse('resend_verification'), {'email': 'inactive@example.com'})
+        self.assertContains(response, 'Request received')
+        self.assertEqual(len(mail.outbox), 1)

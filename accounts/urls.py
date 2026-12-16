@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('signup/', views.signup_view, name='signup'),
     path('verify/<uidb64>/<token>/', views.verify_email, name='verify_email'),
+    path('verify/resend/', views.resend_verification, name='resend_verification'),
     path('password-reset/', views.password_reset_request, name='password_reset'),
     path('password-reset/done/', views.password_reset_done, name='password_reset_done'),
     path('password-reset/<uidb64>/<token>/', views.password_reset_confirm, name='password_reset_confirm'),
@@ -19,4 +20,5 @@ urlpatterns = [
     path('analytics/', views.progress_page, name='analytics'),
     path('notifications/', views.notifications_page, name='notifications'),
     path('planner/', views.planner_page, name='planner'),
+    path('profile/', views.profile_page, name='profile'),
 ]

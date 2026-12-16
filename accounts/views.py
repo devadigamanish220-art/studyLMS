@@ -73,6 +73,7 @@ def dashboard(request):
         'completed_count': tasks.filter(completed=True).count(), 'task_count': tasks.count(),
         'session_count': sessions.count(),
         'today': localdate(),
+        'unread_count': Reminder.objects.filter(owner=request.user, read=False).count(),
     })
 
 @login_required
@@ -129,8 +130,15 @@ def _reminder_datetime(value):
 @login_required
 def notifications_page(request):
     if request.method == 'POST':
-        if request.POST.get('action') == 'read':
+        action = request.POST.get('action')
+        if action == 'read':
             Reminder.objects.filter(owner=request.user, id=request.POST.get('reminder')).update(read=True)
+        elif action == 'read_all':
+            Reminder.objects.filter(owner=request.user, read=False).update(read=True)
+        elif action == 'delete':
+            Reminder.objects.filter(owner=request.user, id=request.POST.get('reminder')).delete()
+        elif action == 'clear_all':
+            Reminder.objects.filter(owner=request.user).delete()
         else:
             Reminder.objects.create(owner=request.user, title=request.POST.get('title', 'Study reminder'), remind_at=_reminder_datetime(request.POST.get('remind_at')), recurring=request.POST.get('recurring') == 'on')
         return redirect('notifications')
@@ -144,6 +152,16 @@ def planner_page(request):
         return redirect('planner')
     plans = StudyPlan.objects.filter(owner=request.user, active=True).select_related('subject').order_by('day_of_week', 'start_time')
     return render(request, 'planner.html', {'plans': plans, 'subjects': Subject.objects.filter(owner=request.user), 'days': StudyPlan.DAYS})
+
+@login_required
+def profile_page(request):
+    if request.method == 'POST':
+        request.user.first_name = request.POST.get('first_name', '').strip()
+        request.user.last_name = request.POST.get('last_name', '').strip()
+        request.user.email = request.POST.get('email', '').strip()
+        request.user.save(update_fields=['first_name', 'last_name', 'email'])
+        return redirect('profile')
+    return render(request, 'profile.html')
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def login_view(request):
@@ -195,6 +213,24 @@ def verify_email(request, uidb64, token):
     login(request, user)
     return redirect('dashboard')
 
+def _verification_url(request, user):
+    uid = urlsafe_base64_encode(force_bytes(user.pk))
+    token = default_token_generator.make_token(user)
+    return request.build_absolute_uri(reverse('verify_email', kwargs={'uidb64': uid, 'token': token}))
+
+@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+def resend_verification(request):
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+        user = get_user_model().objects.filter(email__iexact=email, is_active=False).first()
+        if user and settings.EMAIL_DELIVERY_CONFIGURED:
+            try:
+                send_mail('Verify your StudyFlow account', f'Welcome to StudyFlow. Verify your account here: {_verification_url(request, user)}', settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            except Exception:
+                pass
+        return render(request, 'resend_verification.html', {'sent': True, 'email': email})
+    return render(request, 'resend_verification.html')
+
 @ratelimit(key='ip', rate='5/m', method='POST', block=True)
 def password_reset_request(request):
     if request.method == 'POST':
@@ -203,7 +239,10 @@ def password_reset_request(request):
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
             reset_url = request.build_absolute_uri(reverse('password_reset_confirm', kwargs={'uidb64': uid, 'token': token}))
-            send_mail('Reset your StudyFlow password', f'Reset your password here: {reset_url}', None, [user.email])
+            try:
+                send_mail('Reset your StudyFlow password', f'Reset your password here: {reset_url}', settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=True)
+            except Exception:
+                pass
         return redirect('password_reset_done')
     return render(request, 'password_reset_form.html')
 
