@@ -1,3 +1,7 @@
+import logging
+
+logger = logging.getLogger(__name__)
+
 from datetime import date, timedelta
 from django.contrib.auth import login, logout
 from django.contrib.auth import get_user_model
@@ -196,33 +200,86 @@ def login_view(request):
         return redirect('dashboard')
     return render(request, 'auth.html', {'form': form, 'mode': 'login'})
 
-@ratelimit(key='ip', rate='5/m', method='POST', block=True)
+
+@ratelimit(key='ip', rate='5/m', method='POST')
 def signup_view(request):
     form = SignupForm(request.POST or None)
+
     if request.method == 'POST' and form.is_valid():
         email = form.cleaned_data.get('email', '')
-        verification_required = settings.REQUIRE_EMAIL_VERIFICATION and settings.EMAIL_DELIVERY_CONFIGURED
+
+        verification_required = (
+            settings.REQUIRE_EMAIL_VERIFICATION
+            and settings.EMAIL_DELIVERY_CONFIGURED
+        )
+
         if verification_required and not email:
-            form.add_error('email', 'Email is required when email verification is enabled.')
-            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
-        user = get_user_model().objects.create_user(username=form.cleaned_data['username'], email=email, password=form.cleaned_data['password1'], is_active=not verification_required)
+            form.add_error(
+                'email',
+                'Email is required when email verification is enabled.'
+            )
+            return render(request, 'auth.html', {
+                'form': form,
+                'mode': 'signup'
+            })
+
+        user = get_user_model().objects.create_user(
+            username=form.cleaned_data['username'],
+            email=email,
+            password=form.cleaned_data['password1'],
+            is_active=not verification_required
+        )
+
         user.role = 'student'
         user.save(update_fields=['role'])
+
         if not verification_required:
             login(request, user)
             _seed_user(user)
             return redirect('dashboard')
+
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = default_token_generator.make_token(user)
-        verify_url = request.build_absolute_uri(reverse('verify_email', kwargs={'uidb64': uid, 'token': token}))
+
+        verify_url = request.build_absolute_uri(
+            reverse('verify_email', kwargs={
+                'uidb64': uid,
+                'token': token
+            })
+        )
+
         try:
-            send_mail('Verify your StudyFlow account', f'Welcome to StudyFlow. Verify your account here: {verify_url}', settings.DEFAULT_FROM_EMAIL, [user.email], fail_silently=False)
+            send_mail(
+                'Verify your StudyFlow account',
+                f'Welcome to StudyFlow. Verify your account here: {verify_url}',
+                settings.DEFAULT_FROM_EMAIL,
+                [user.email],
+                fail_silently=False
+            )
+
         except Exception:
-            user.delete()
-            form.add_error(None, 'We could not send the verification email. Please try again later.')
-            return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
-        return render(request, 'auth.html', {'form': form, 'mode': 'verify_sent', 'email': user.email})
-    return render(request, 'auth.html', {'form': form, 'mode': 'signup'})
+            logger.exception("StudyFlow verification email failed")
+
+            form.add_error(
+                None,
+                'We could not send the verification email. Please try again later.'
+            )
+
+            return render(request, 'auth.html', {
+                'form': form,
+                'mode': 'signup'
+            })
+
+        return render(request, 'auth.html', {
+            'form': form,
+            'mode': 'verify_sent',
+            'email': user.email
+        })
+
+    return render(request, 'auth.html', {
+        'form': form,
+        'mode': 'signup'
+    })
 
 def verify_email(request, uidb64, token):
     try:
