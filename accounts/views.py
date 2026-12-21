@@ -1,4 +1,5 @@
 import logging
+from io import BytesIO
 
 logger = logging.getLogger(__name__)
 
@@ -8,7 +9,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -21,6 +22,11 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.timezone import localdate
 from django_ratelimit.decorators import ratelimit
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import letter
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.units import inch
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from django.shortcuts import redirect, render
 from activities.models import Distraction, Reminder, StudyPlan, StudySession, Task
 from analytics.models import Goal
@@ -136,6 +142,51 @@ def progress_page(request):
     best_day = max([item['minutes'] for item in chart] + [0])
     chart_max = max(best_day, 1)
     return render(request, 'progress.html', {'subject_stats': subject_stats, 'total_minutes': StudySession.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'distraction_minutes': Distraction.objects.filter(owner=request.user).aggregate(total=Sum('minutes'))['total'] or 0, 'completed_count': Task.objects.filter(owner=request.user, completed=True).count(), 'task_count': Task.objects.filter(owner=request.user).count(), 'chart': chart, 'chart_max': chart_max, 'best_day': best_day, 'today': localdate()})
+
+
+@login_required
+def progress_report_pdf(request):
+    user = request.user
+    subjects = Subject.objects.filter(owner=user)
+    completed_count = Task.objects.filter(owner=user, completed=True).count()
+    task_count = Task.objects.filter(owner=user).count()
+    total_minutes = StudySession.objects.filter(owner=user).aggregate(total=Sum('minutes'))['total'] or 0
+    distraction_minutes = Distraction.objects.filter(owner=user).aggregate(total=Sum('minutes'))['total'] or 0
+    subject_rows = [['Subject', 'Focus minutes', 'Completed tasks', 'Total tasks']]
+    for subject in subjects:
+        subject_rows.append([
+            subject.name,
+            StudySession.objects.filter(owner=user, subject=subject).aggregate(total=Sum('minutes'))['total'] or 0,
+            Task.objects.filter(owner=user, subject=subject, completed=True).count(),
+            Task.objects.filter(owner=user, subject=subject).count(),
+        ])
+
+    buffer = BytesIO()
+    document = SimpleDocTemplate(buffer, pagesize=letter, rightMargin=0.6 * inch, leftMargin=0.6 * inch)
+    styles = getSampleStyleSheet()
+    story = [
+        Paragraph('StudyFlow Progress Report', styles['Title']),
+        Paragraph(f'Learner: {user.username} · Generated: {localdate():%B %d, %Y}', styles['Normal']),
+        Spacer(1, 18),
+        Paragraph(f'Tasks completed: {completed_count} of {task_count}', styles['Heading2']),
+        Paragraph(f'Total focus time: {total_minutes} minutes', styles['Normal']),
+        Paragraph(f'Distraction time: {distraction_minutes} minutes', styles['Normal']),
+        Spacer(1, 18),
+        Paragraph('Performance by subject', styles['Heading2']),
+    ]
+    table = Table(subject_rows, repeatRows=1, colWidths=[2.2 * inch, 1.4 * inch, 1.3 * inch, 1.1 * inch])
+    table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#17213c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#d9deea')),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.HexColor('#f8f9fc')),
+        ('PADDING', (0, 0), (-1, -1), 7),
+    ]))
+    story.append(table)
+    document.build(story)
+    response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
+    response['Content-Disposition'] = 'attachment; filename="studyflow-progress-report.pdf"'
+    return response
 
 def _reminder_datetime(value):
     parsed = parse_datetime(value or '')

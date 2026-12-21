@@ -49,6 +49,14 @@ class WorkspaceFlowTests(TestCase):
         response = self.client.get(reverse('password_reset'))
         self.assertEqual(response.status_code, 200)
 
+    def test_progress_report_pdf_downloads(self):
+        user = User.objects.create_user(username='reportuser', password='StrongPass123!')
+        self.client.force_login(user)
+        response = self.client.get(reverse('progress_report_pdf'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertTrue(response.content.startswith(b'%PDF'))
+
     @override_settings(REQUIRE_EMAIL_VERIFICATION=True, EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', EMAIL_DELIVERY_CONFIGURED=True)
     def test_email_verification_sends_link_and_activates_account(self):
         response = self.client.post(reverse('signup'), {'username': 'verified', 'email': 'verified@example.com', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})

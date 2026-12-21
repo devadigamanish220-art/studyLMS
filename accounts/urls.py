@@ -18,6 +18,7 @@ urlpatterns = [
     path('sessions/', views.sessions_page, name='sessions'),
     path('progress/', views.progress_page, name='progress'),
     path('analytics/', views.progress_page, name='analytics'),
+    path('analytics/report.pdf', views.progress_report_pdf, name='progress_report_pdf'),
     path('notifications/', views.notifications_page, name='notifications'),
     path('planner/', views.planner_page, name='planner'),
     path('profile/', views.profile_page, name='profile'),
