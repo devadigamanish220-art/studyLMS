@@ -67,6 +67,27 @@ class WorkspaceFlowTests(TestCase):
         self.assertRedirects(response, reverse('dashboard'))
         self.assertTrue(User.objects.get(username='fallback').is_active)
 
+    @override_settings(
+        REQUIRE_EMAIL_VERIFICATION=True,
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        EMAIL_HOST='smtp.gmail.com',
+        EMAIL_PORT=587,
+        EMAIL_HOST_USER='sender@gmail.com',
+        EMAIL_HOST_PASSWORD='gmail-app-password',
+        EMAIL_USE_TLS=True,
+        EMAIL_DELIVERY_CONFIGURED=True,
+    )
+    def test_gmail_smtp_configuration_requires_email_verification(self):
+        response = self.client.post(reverse('signup'), {
+            'username': 'gmailuser',
+            'email': 'gmailuser@example.com',
+            'password1': 'StrongPass123!',
+            'password2': 'StrongPass123!',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Verify your email')
+        self.assertFalse(User.objects.get(username='gmailuser').is_active)
+
     def test_profile_can_be_updated(self):
         user = User.objects.create_user(username='profileuser', password='StrongPass123!')
         self.client.force_login(user)

@@ -8,6 +8,7 @@ class Task(models.Model):
     assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_tasks')
     subject = models.ForeignKey(Subject, on_delete=models.SET_NULL, null=True, blank=True, related_name='tasks')
     title = models.CharField(max_length=180)
+    notes = models.TextField(blank=True)
     due_date = models.DateField()
     priority = models.CharField(max_length=10, choices=PRIORITIES, default='medium')
     completed = models.BooleanField(default=False)

@@ -88,7 +88,15 @@ def tasks_page(request):
     _seed_user(request.user)
     tasks = Task.objects.filter(owner=request.user).select_related('subject')
     if request.method == 'POST':
-        Task.objects.create(owner=request.user, title=request.POST.get('title', 'New study task'), due_date=request.POST.get('due_date') or localdate(), priority=request.POST.get('priority', 'medium'), estimated_minutes=request.POST.get('minutes') or 45)
+        Task.objects.create(
+            owner=request.user,
+            subject=Subject.objects.filter(owner=request.user, id=request.POST.get('subject')).first(),
+            title=request.POST.get('title', 'New study task'),
+            notes=request.POST.get('notes', '').strip(),
+            due_date=request.POST.get('due_date') or localdate(),
+            priority=request.POST.get('priority', 'medium'),
+            estimated_minutes=request.POST.get('minutes') or 45,
+        )
         return redirect('tasks')
     return render(request, 'tasks.html', {'tasks': tasks, 'subjects': Subject.objects.filter(owner=request.user), 'today': localdate()})
 

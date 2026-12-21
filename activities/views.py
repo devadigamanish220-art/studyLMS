@@ -3,7 +3,14 @@ from django.utils.timezone import localdate, now
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect
+from students.models import Subject
 from .models import Distraction, StudySession, Task
+
+
+def _owned_subject(user, subject_id):
+    if not subject_id:
+        return None
+    return Subject.objects.filter(owner=user, id=subject_id).first()
 
 @login_required
 def toggle_task(request, task_id):
@@ -15,7 +22,15 @@ def toggle_task(request, task_id):
 @login_required
 def create_task(request):
     if request.method == 'POST':
-        Task.objects.create(owner=request.user, title=request.POST.get('title', 'New study task'), due_date=request.POST.get('due_date') or date.today(), priority=request.POST.get('priority', 'medium'), estimated_minutes=request.POST.get('minutes') or 45)
+        Task.objects.create(
+            owner=request.user,
+            subject=_owned_subject(request.user, request.POST.get('subject')),
+            title=request.POST.get('title', 'New study task'),
+            notes=request.POST.get('notes', '').strip(),
+            due_date=request.POST.get('due_date') or date.today(),
+            priority=request.POST.get('priority', 'medium'),
+            estimated_minutes=request.POST.get('minutes') or 45,
+        )
     return redirect('dashboard')
 
 @login_required

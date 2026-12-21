@@ -121,6 +121,15 @@ EMAIL_BACKEND = os.getenv(
     'config.brevo_backend.BrevoEmailBackend'
 )
 
+# SMTP settings are read explicitly so production providers such as Gmail can
+# be configured entirely through Render environment variables.
+EMAIL_HOST = os.getenv('EMAIL_HOST', '')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '25'))
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '0') == '1'
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', '0') == '1'
+
 DEFAULT_FROM_EMAIL = os.getenv(
     'DEFAULT_FROM_EMAIL',
     'StudyFlow <devadiagmanish220@gmail.com>'
@@ -128,7 +137,14 @@ DEFAULT_FROM_EMAIL = os.getenv(
 
 BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
 
-EMAIL_DELIVERY_CONFIGURED = bool(BREVO_API_KEY)
+if EMAIL_BACKEND.endswith('smtp.EmailBackend'):
+    EMAIL_DELIVERY_CONFIGURED = bool(
+        EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_PASSWORD
+    )
+elif EMAIL_BACKEND == 'config.brevo_backend.BrevoEmailBackend':
+    EMAIL_DELIVERY_CONFIGURED = bool(BREVO_API_KEY)
+else:
+    EMAIL_DELIVERY_CONFIGURED = False
 
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '20'))
 

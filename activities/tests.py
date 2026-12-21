@@ -19,9 +19,18 @@ class TaskFlowTests(TestCase):
         self.assertTrue(self.task.completed)
 
     def test_task_page_can_create_task(self):
-        response = self.client.post(reverse('tasks'), {'title': 'Review heaps', 'due_date': date.today(), 'priority': 'high', 'minutes': 30})
+        response = self.client.post(reverse('tasks'), {
+            'title': 'Review heaps',
+            'subject': self.subject.id,
+            'notes': 'Focus on the delete operation.',
+            'due_date': date.today(),
+            'priority': 'high',
+            'minutes': 30,
+        })
         self.assertRedirects(response, reverse('tasks'))
-        self.assertTrue(Task.objects.filter(owner=self.user, title='Review heaps').exists())
+        task = Task.objects.get(owner=self.user, title='Review heaps')
+        self.assertEqual(task.subject, self.subject)
+        self.assertEqual(task.notes, 'Focus on the delete operation.')
 
     def test_dashboard_task_form_creates_task(self):
         response = self.client.post(reverse('create_task'), {'title': 'Ship portfolio', 'priority': 'high', 'minutes': 35})
