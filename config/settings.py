@@ -114,18 +114,28 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email configuration
-EMAIL_HOST = os.getenv('EMAIL_HOST', '')
-EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', '1') == '1'
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'StudyFlow <noreply@studyflow.app>')
-EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend' if not DEBUG else 'django.core.mail.backends.console.EmailBackend')
-EMAIL_DELIVERY_CONFIGURED = EMAIL_BACKEND != 'django.core.mail.backends.smtp.EmailBackend' or all((EMAIL_HOST, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD))
-if EMAIL_BACKEND == 'django.core.mail.backends.smtp.EmailBackend' and not EMAIL_DELIVERY_CONFIGURED:
-    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '10'))
-REQUIRE_EMAIL_VERIFICATION = os.getenv('REQUIRE_EMAIL_VERIFICATION', '1' if not DEBUG else '0') == '1'
+EMAIL_BACKEND = os.getenv(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG else
+    'config.brevo_backend.BrevoEmailBackend'
+)
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    'DEFAULT_FROM_EMAIL',
+    'StudyFlow <devadiagmanish220@gmail.com>'
+)
+
+BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
+
+EMAIL_DELIVERY_CONFIGURED = bool(BREVO_API_KEY)
+
+EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '20'))
+
+REQUIRE_EMAIL_VERIFICATION = os.getenv(
+    'REQUIRE_EMAIL_VERIFICATION',
+    '1' if not DEBUG else '0'
+) == '1'
 
 # Optional AI Study Assistant. The local fallback remains available without a key.
 AI_API_KEY = os.getenv('AI_API_KEY', '')
