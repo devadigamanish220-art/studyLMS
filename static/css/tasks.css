@@ -1,0 +1,51 @@
+.form-panel form {
+  display: grid;
+  gap: 4px;
+}
+
+.form-panel form > label {
+  display: grid;
+  gap: 7px;
+  color: #778198;
+  font-size: 11px;
+  margin: 9px 0;
+}
+
+.form-panel input,
+.form-panel select,
+.form-panel textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e2e6ef;
+  border-radius: 9px;
+  padding: 11px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+.form-panel textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.form-panel .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.task-info small {
+  display: block;
+  margin-top: 6px;
+  color: #7f899e;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .form-panel .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

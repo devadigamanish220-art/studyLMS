@@ -1,4 +1,6 @@
 {% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/tasks.css' %}">{% endblock %}
 {% block title %}Tasks · StudyFlow{% endblock %}
 {% block content %}
 <div class="app-shell">
