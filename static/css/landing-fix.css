@@ -1,0 +1,9 @@
+.landing-page {
+  color: var(--ink);
+}
+
+.landing-copy h1,
+.landing-section h2,
+.feature-grid h3 {
+  color: var(--ink);
+}
