@@ -267,10 +267,17 @@ def signup_view(request):
     if request.method == 'POST' and form.is_valid():
         email = form.cleaned_data.get('email', '')
 
-        verification_required = (
-            settings.REQUIRE_EMAIL_VERIFICATION
-            and settings.EMAIL_DELIVERY_CONFIGURED
-        )
+        verification_required = settings.REQUIRE_EMAIL_VERIFICATION
+
+        if verification_required and not settings.EMAIL_DELIVERY_CONFIGURED:
+            form.add_error(
+                None,
+                'Email verification is required, but email delivery is not configured. Please contact the administrator.'
+            )
+            return render(request, 'auth.html', {
+                'form': form,
+                'mode': 'signup'
+            })
 
         if verification_required and not email:
             form.add_error(
@@ -318,6 +325,7 @@ def signup_view(request):
 
         except Exception:
             logger.exception("StudyFlow verification email failed")
+            user.delete()
 
             form.add_error(
                 None,

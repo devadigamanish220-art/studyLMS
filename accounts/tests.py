@@ -70,10 +70,11 @@ class WorkspaceFlowTests(TestCase):
         self.assertTrue(User.objects.get(username='verified').is_active)
 
     @override_settings(REQUIRE_EMAIL_VERIFICATION=True, EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend', EMAIL_DELIVERY_CONFIGURED=False)
-    def test_signup_remains_available_when_smtp_is_not_configured(self):
-        response = self.client.post(reverse('signup'), {'username': 'fallback', 'email': '', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
-        self.assertRedirects(response, reverse('dashboard'))
-        self.assertTrue(User.objects.get(username='fallback').is_active)
+    def test_signup_is_blocked_when_email_delivery_is_not_configured(self):
+        response = self.client.post(reverse('signup'), {'username': 'fallback', 'email': 'fallback@example.com', 'password1': 'StrongPass123!', 'password2': 'StrongPass123!'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'email delivery is not configured')
+        self.assertFalse(User.objects.filter(username='fallback').exists())
 
     @override_settings(
         REQUIRE_EMAIL_VERIFICATION=True,
