@@ -8,9 +8,10 @@ from .models import Distraction, StudySession, Task
 
 
 def _owned_subject(user, subject_id):
-    if not subject_id:
+    subject_id = str(subject_id or '').strip()
+    if not subject_id.isdigit():
         return None
-    return Subject.objects.filter(owner=user, id=subject_id).first()
+    return Subject.objects.filter(owner=user, id=int(subject_id)).first()
 
 @login_required
 def toggle_task(request, task_id):
@@ -40,7 +41,7 @@ def create_session(request):
             minutes = max(1, int(request.POST.get('minutes') or 25))
         except (TypeError, ValueError):
             minutes = 25
-        session = StudySession.objects.create(owner=request.user, started_at=now(), subject_id=request.POST.get('subject') or None, minutes=minutes, note=request.POST.get('note', ''))
+        session = StudySession.objects.create(owner=request.user, started_at=now(), subject=_owned_subject(request.user, request.POST.get('subject')), minutes=minutes, note=request.POST.get('note', ''))
         if request.headers.get('Accept') == 'application/json':
             return JsonResponse({'id': session.id, 'minutes': session.minutes})
     return redirect('dashboard')

@@ -106,6 +106,22 @@ class WorkspaceFlowTests(TestCase):
         self.assertEqual(user.get_full_name(), 'Study Flow')
         self.assertEqual(user.email, 'profile@example.com')
 
+    def test_tasks_page_accepts_general_study_without_subject_id(self):
+        user = User.objects.create_user(username='generalstudy', password='StrongPass123!')
+        self.client.force_login(user)
+        response = self.client.post(reverse('tasks'), {
+            'title': 'General study task',
+            'subject': '',
+            'notes': 'No category selected.',
+            'due_date': '',
+            'priority': 'medium',
+            'minutes': 30,
+        })
+        self.assertRedirects(response, reverse('tasks'))
+        task = Task.objects.get(owner=user, title='General study task')
+        self.assertIsNone(task.subject)
+        self.assertEqual(task.notes, 'No category selected.')
+
     @override_settings(EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend', EMAIL_DELIVERY_CONFIGURED=True)
     def test_resend_verification_sends_for_inactive_account(self):
         User.objects.create_user(username='inactive', email='inactive@example.com', password='StrongPass123!', is_active=False)

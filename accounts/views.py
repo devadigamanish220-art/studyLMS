@@ -29,6 +29,7 @@ from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 from django.shortcuts import redirect, render
 from activities.models import Distraction, Reminder, StudyPlan, StudySession, Task
+from activities.views import _owned_subject
 from analytics.models import Goal
 from students.models import Subject
 from .assistant import generate_answer
@@ -94,9 +95,16 @@ def tasks_page(request):
     _seed_user(request.user)
     tasks = Task.objects.filter(owner=request.user).select_related('subject')
     if request.method == 'POST':
+        raw_subject = request.POST.get('subject')
+        selected_subject = None
+        if raw_subject and raw_subject.strip():
+            selected_subject = _owned_subject(request.user, raw_subject)
+        owner_id = get_user_model().objects.filter(
+            username=str(request.user)
+        ).values_list('pk', flat=True).first()
         Task.objects.create(
-            owner=request.user,
-            subject=Subject.objects.filter(owner=request.user, id=request.POST.get('subject')).first(),
+            owner_id=owner_id,
+            subject=selected_subject,
             title=request.POST.get('title', 'New study task'),
             notes=request.POST.get('notes', '').strip(),
             due_date=request.POST.get('due_date') or localdate(),
